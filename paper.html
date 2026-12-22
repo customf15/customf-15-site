@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>روزنامه صبحگاهی</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Instrument+Sans:wght@400;600&family=Vazirmatn:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#f5f5f5;--ink:#292524;--soft:#78716c;--accent:#ff5a3c;--mint:#a7f3d0;--peach:#fed7aa;--violet:#ddd6fe;--sky:#bae6fd;--r:24px;
+--fa:'Vazirmatn',Tahoma,sans-serif;--body:'Instrument Sans',var(--fa);--head:'Fraunces',var(--fa)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.9;overflow-wrap:anywhere}
+.page{max-width:1100px;margin:auto;padding:calc(32px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:24px 0}
+h1,.lead h2{font-family:var(--head);font-weight:300;line-height:1.6}
+h1{font-size:clamp(2.6rem,11vw,5.5rem);background:linear-gradient(270deg,#ff5a3c,#ff9e2c,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.meta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:.9rem}
+.meta span{background:#fff;border-radius:999px;padding:4px 18px}
+.sample{font-size:.85rem;color:var(--soft);text-align:center;margin:8px 0 24px}
+h2,h3{font-family:var(--head)}
+h2{font-size:1.6rem;font-weight:300;margin-bottom:16px}
+h3{font-size:1.05rem;font-weight:600}
+.lead{text-align:center;padding:56px 24px;border-radius:var(--r);background:linear-gradient(135deg,var(--peach),var(--violet),var(--sky));margin-bottom:40px}
+.lead h2{font-size:clamp(1.9rem,6vw,3.4rem);margin:0 0 12px}
+.lead p{font-size:1.1rem;max-width:62ch;margin:auto}
+.grid{display:grid;gap:32px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+section{border-radius:var(--r);padding:28px 22px}
+section:nth-child(1){background:linear-gradient(145deg,var(--mint),#e4fbf0)}
+section:nth-child(2){background:linear-gradient(145deg,var(--peach),#fff0de)}
+section:nth-child(3){background:linear-gradient(145deg,var(--sky),#e4f5fe)}
+section:nth-child(4){background:linear-gradient(145deg,var(--violet),#f0edff)}
+.item{background:#ffffffa6;border-radius:var(--r);padding:16px 18px;margin-top:12px}
+.item p{color:var(--soft);font-size:.95rem}
+code{direction:ltr;unicode-bidi:isolate;display:inline-block;font-size:.85rem;margin-top:6px}
+a.btn{display:inline-block;margin-top:12px;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:6px 22px;font-size:.9rem}
+a.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:.95rem;background:#ffffffa6;border-radius:var(--r);overflow:hidden}
+th,td{text-align:start;padding:11px 8px;border-bottom:1px solid #ffffff}
+th{font-weight:400;color:var(--soft);font-size:.85rem}
+.up{color:#047857}.down{color:var(--accent)}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+footer{margin-top:64px;padding:48px 24px;border-radius:var(--r);background:#fff;text-align:center;font-family:var(--head);font-weight:300;font-size:clamp(1.3rem,4.5vw,2rem)}
+footer::before{content:"";display:block;width:48px;height:4px;border-radius:4px;background:var(--accent);margin:0 auto 20px}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1 id="name"></h1>
+    <div class="meta"><span id="date"></span><span id="issue"></span></div>
+  </header>
+  <p class="sample" id="sample">این شماره نمونه است؛ خبرها و عددها واقعی نیستند.</p>
+  <main>
+    <article class="lead" id="lead"></article>
+    <div class="grid">
+      <section><h2>شکار API</h2><div id="apis"></div></section>
+      <section><h2>بازار و خبر مهم</h2><div id="market"></div></section>
+      <section><h2>رتبه کوین‌ها</h2><table><thead><tr><th>رتبه</th><th>کوین</th><th>قیمت (دلار)</th><th>۲۴ ساعت</th></tr></thead><tbody id="coins"></tbody></table></section>
+      <section><h2>مدیرعامل‌ها</h2><div id="ceos"></div></section>
+    </div>
+  </main>
+  <footer id="last"></footer>
+</div>
+
+<script>
+/* ========== هر روز فقط همین بخش را عوض کن ========== */
+const DATA = {
+  name: "روزنامه صبحگاهی",
+  isSample: false,
+  date: "2026-12-22",
+  firstIssueDate: "2026-12-22",
+  issue: 1,
+  lead: {
+    title: "سایتت روی دامنه‌ت زنده شد 🎉",
+    text: "از دیشب customf-15.loc.cc با HTTPS و گواهی معتبر باز می‌شود؛ قالب تازه، ایمیل‌ساز، شورای خودها و کتابخانه تمام‌صفحه، بدون لوگوی نتلیفای."
+  },
+  apis: [
+    { name: "امروز انتخابی نیست", text: "شکار دیروز هیچ API رایگان قوی و مطمئنی پیدا نکرد؛ لانچ‌های بزرگ یا پولی بودند یا دعوتی. فردا صبح دوباره می‌گردم.", endpoint: "", url: "" }
+  ],
+  market: [
+    { title: "چشم‌ها به فردا، ساعت ۱۷:۰۰", text: "بیت‌کوین، اتریوم و طلا دیروز پایین آمدند. داده تورم PCE آمریکا فردا ۲۳ دسامبر منتشر می‌شود؛ انتظار بازار رشد ماهانه ۰٫۲٪ برای بخش هسته‌ای است." }
+  ],
+  coins: [
+    { name: "HYPE", price: "۸۲/۱۰۰", change: null },
+    { name: "UNI", price: "۷۶/۱۰۰", change: null },
+    { name: "AERO", price: "۷۰/۱۰۰", change: null },
+    { name: "LINK", price: "۶۸/۱۰۰", change: null },
+    { name: "ZAMA", price: "۵۲/۱۰۰", change: null },
+    { name: "STABLE", price: "۴۵/۱۰۰", change: null }
+  ],
+  ceos: [
+    { person: "دور بعدی فردا شب", company: "", text: "مصاحبه‌های تازه مدیرعامل‌های موفق فردا ۲۳ دسامبر ساعت ۲۰:۴۵ می‌رسد؛ فقط ویدیوهای واقعی و اصلی." }
+  ],
+  lastLine: "🎄 تا کریسمس سه روز مانده. روزنامه‌ات کوتاه می‌ماند؛ فقط چیزی که به کارت می‌آید."
+};
+/* ========== پایان بخش محتوا ========== */
+
+const $ = id => document.getElementById(id);
+function el(tag, text, cls){
+  const e = document.createElement(tag);
+  if(text != null) e.textContent = text;
+  if(cls) e.className = cls;
+  return e;
+}
+function item(title, text){
+  const d = el("div", null, "item");
+  d.append(el("h3", title), el("p", text));
+  return d;
+}
+const fa = n => n.toLocaleString("fa-IR", {useGrouping:false});
+
+const tehranToday = new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Tehran"}).format(new Date());
+const day = DATA.date || tehranToday;
+const noon = s => new Date(s + "T12:00:00Z");
+
+$("name").textContent = DATA.name;
+$("date").textContent = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {timeZone:"Asia/Tehran", weekday:"long", day:"numeric", month:"long", year:"numeric"}).format(noon(day));
+const issue = DATA.issue ?? Math.max(1, Math.round((noon(day) - noon(DATA.firstIssueDate)) / 864e5) + 1);
+$("issue").textContent = "شماره " + fa(issue);
+$("sample").hidden = !DATA.isSample;
+
+$("lead").append(el("h2", DATA.lead.title), el("p", DATA.lead.text));
+
+DATA.apis.forEach(a => {
+  const d = item(a.name, a.text);
+  if(a.endpoint) d.append(el("code", a.endpoint));
+  if(/^https?:\/\//.test(a.url)){
+    const l = el("a", "دیدن مستندات");
+    l.className = "btn"; l.href = a.url; l.target = "_blank"; l.rel = "noopener";
+    d.append(el("br"), l);
+  }
+  $("apis").append(d);
+});
+DATA.market.forEach(m => $("market").append(item(m.title, m.text)));
+DATA.coins.forEach((c, i) => {
+  const tr = el("tr");
+  const price = el("td"); price.append(el("span", c.price, "num"));
+  const ch = el("td");
+  if(c.change == null) ch.textContent = "—";
+  else ch.append(el("span", (c.change > 0 ? "+" : "") + c.change + "%", "num " + (c.change > 0 ? "up" : c.change < 0 ? "down" : "")));
+  tr.append(el("td", fa(i + 1)), el("td", c.name), price, ch);
+  $("coins").append(tr);
+});
+DATA.ceos.forEach(c => $("ceos").append(item(c.person + "، " + c.company, c.text)));
+$("last").textContent = DATA.lastLine;
+</script>
+</body>
+</html>
