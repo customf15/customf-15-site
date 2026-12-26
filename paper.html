@@ -37,7 +37,7 @@ a.btn{display:inline-block;margin-top:12px;background:var(--ink);color:#fff;text
 a.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 table{width:100%;border-collapse:collapse;font-size:.95rem;background:#ffffffa6;border-radius:var(--r);overflow:hidden}
 th,td{text-align:start;padding:11px 8px;border-bottom:1px solid #ffffff}
-th{font-weight:400;color:var(--soft);font-size:.85rem}
+th{font-weight:400;color:var(--soft);font-size:.85rem} .coin{display:flex;align-items:center;gap:8px} .coin img{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
 .up{color:#047857}.down{color:var(--accent)}
 .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
 footer{margin-top:64px;padding:48px 24px;border-radius:var(--r);background:#fff;text-align:center;font-family:var(--head);font-weight:300;font-size:clamp(1.3rem,4.5vw,2rem)}
@@ -56,7 +56,7 @@ footer::before{content:"";display:block;width:48px;height:4px;border-radius:4px;
     <div class="grid">
       <section><h2>شکار API</h2><div id="apis"></div></section>
       <section><h2>بازار و خبر مهم</h2><div id="market"></div></section>
-      <section><h2>رتبه کوین‌ها</h2><table><thead><tr><th>رتبه</th><th>کوین</th><th>قیمت (دلار)</th><th>۲۴ ساعت</th></tr></thead><tbody id="coins"></tbody></table></section>
+      <section><h2>رتبه کوین‌ها</h2><table><thead><tr><th>رتبه</th><th>کوین</th><th>امتیاز</th><th>۲۴ ساعت</th></tr></thead><tbody id="coins"></tbody></table></section>
       <section><h2>مدیرعامل‌ها</h2><div id="ceos"></div></section>
     </div>
   </main>
@@ -83,12 +83,12 @@ const DATA = {
     { title: "طلا در تعطیلی ثابت ماند", text: "طلای فوریه در آخرین تسویه پنجشنبه ۳٬۶۴۶٫۷۰ دلار بود؛ جمعه به‌خاطر کریسمس معامله‌ای نشد." }
   ],
   coins: [
-    { name: "HYPE", price: "۸۲/۱۰۰", change: null },
-    { name: "UNI", price: "۷۶/۱۰۰", change: null },
-    { name: "AERO", price: "۷۰/۱۰۰", change: null },
-    { name: "LINK", price: "۶۸/۱۰۰", change: null },
-    { name: "ZAMA", price: "۵۲/۱۰۰", change: null },
-    { name: "STABLE", price: "۴۵/۱۰۰", change: null }
+    { name: "HYPE", logo: "https://icons.llamao.fi/icons/protocols/hyperliquid", price: "۸۲/۱۰۰", change: null },
+    { name: "UNI", logo: "https://icons.llamao.fi/icons/protocols/uniswap", price: "۷۶/۱۰۰", change: null },
+    { name: "AERO", logo: "https://icons.llamao.fi/icons/protocols/aerodrome", price: "۷۰/۱۰۰", change: null },
+    { name: "LINK", logo: "https://icons.llamao.fi/icons/protocols/chainlink", price: "۶۸/۱۰۰", change: null }, { name: "LIT", logo: "https://icons.llamao.fi/icons/protocols/lighter", price: "۶۸/۱۰۰", change: null }, { name: "PENDLE", logo: "https://icons.llamao.fi/icons/protocols/pendle", price: "۶۲/۱۰۰", change: null },
+    { name: "ZAMA", logo: "https://icons.llamao.fi/icons/protocols/zama", price: "۵۲/۱۰۰", change: null },
+    { name: "STABLE", logo: "https://icons.llamao.fi/icons/protocols/stable", price: "۴۵/۱۰۰", change: null }
   ],
   ceos: [
     { person: "دور بعدی امروز است", company: "مصاحبه مدیرعامل‌ها", text: "آخرین دور ۲۳ دسامبر بود: جنسن هوانگ در No Priors (۲۲ دسامبر)، سرگئی لوین در Dwarkesh و جرد فریدمن در Latent Space. دور تازه امروز ۲۶ دسامبر می‌آید." }
@@ -140,7 +140,7 @@ DATA.coins.forEach((c, i) => {
   const ch = el("td");
   if(c.change == null) ch.textContent = "—";
   else ch.append(el("span", (c.change > 0 ? "+" : "") + c.change + "%", "num " + (c.change > 0 ? "up" : c.change < 0 ? "down" : "")));
-  tr.append(el("td", fa(i + 1)), el("td", c.name), price, ch);
+  const name = el("td"); const coin = el("span", null, "coin"); if(c.logo){ const img = el("img"); img.src = c.logo; img.alt = c.name; img.loading = "lazy"; coin.append(img); } coin.append(el("span", c.name)); name.append(coin); tr.append(el("td", fa(i + 1)), name, price, ch);
   $("coins").append(tr);
 });
 DATA.ceos.forEach(c => $("ceos").append(item(c.person + "، " + c.company, c.text)));
